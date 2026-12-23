@@ -22,13 +22,14 @@
     on(k) { return this.o.layers.includes(k) && !this.off.has(k); }
     size() { const w = this.el.clientWidth, h = this.el.clientHeight; if (!w || !h) return; const d = Math.min(2, devicePixelRatio || 1); if (w === this.w && h === this.h) return; this.w = w; this.h = h; this.d = d; this.cv.width = w * d; this.cv.height = h * d; this.base = this.o.pad && w > 1180 ? h / .8 : Math.max(w * (w < 600 ? 1.5 : 1), h / .72); this.draw(); }
     get S() { return this.base * this.k; }
-    clamp() { this.k = Math.max(1, Math.min(24, this.k)); const half = this.h / 2 / this.S; this.cy = Math.max(.08 + half, Math.min(.8 - half, this.cy)); if (2 * half > .72) this.cy = .44; this.cx -= Math.floor(this.cx); }
+    clamp() { this.k = Math.max(1, Math.min(24, this.k)); const half = this.h / 2 / this.S; this.cy = Math.max(.08 + half, Math.min(.8 - half, this.cy)); if (2 * half > .72) this.cy = this.o.pad && this.w > 1180 ? Math.max(.44, my(-34.4) - (this.h / 2 - this.pad[3] - 26) / this.S) : .44; this.cx -= Math.floor(this.cx); }
     reset() { this.go(this.home[0], this.home[1], 1); }
     zoom(f, px = this.w / 2, py = this.h / 2) { const x = this.cx + (px - this.w / 2) / this.S, y = this.cy + (py - this.h / 2) / this.S; this.k = Math.max(1, Math.min(24, this.k * f)); this.cx = x - (px - this.w / 2) / this.S; this.cy = y - (py - this.h / 2) / this.S; this.draw(); }
     go(x, y, k) { if (MI.calm()) { this.cx = x; this.cy = y; this.k = k; return this.draw(); } const a = [this.cx, this.cy, this.k], t0 = performance.now(), dx = ((x - a[0] + 1.5) % 1 + 1) % 1 - .5, id = this.anim = {}; const f = t => { if (this.anim !== id) return; const q = Math.min(1, (t - t0) / 450), e = 1 - (1 - q) ** 3; this.cx = a[0] + dx * e; this.cy = a[1] + (y - a[1]) * e; this.k = a[2] * (k / a[2]) ** e; this.draw(); if (q < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
     focus(lon, lat, k = 3) { this.go(mx(lon), my(lat), k); }
     // Bring a lane into the space left of the details panel
-    get pad() { return this.w > 1180 && this.o.pad || [0, 0, 0, 0]; }
+    // Space covered by panels. Top and bottom are measured, because the layer buttons and legend wrap in narrow windows
+    get pad() { if (!(this.w > 1180 && this.o.pad)) return [0, 0, 0, 0]; const b = MI.$('.mbar', this.el), k = MI.$('.mkey', this.el); return [this.o.pad[0], b.offsetTop + b.offsetHeight, this.o.pad[2], this.h - k.offsetTop]; }
     fit(l, panel = 0) { const [pl, pt, pr, pb] = this.o.pad ? this.pad : [0, 0, panel, 0]; const p = lanePath(l), xs = p.map(q => q[0]), ys = p.map(q => q[1]), a = Math.min(...xs), b = Math.max(...xs), c = Math.min(...ys), d = Math.max(...ys), k = Math.max(1, Math.min(2.4, Math.min((this.w - pl - pr) * .8 / (b - a), (this.h - pt - pb) * .7 / (d - c)) / this.base)); this.go((a + b) / 2 + (pr - pl) / 2 / (this.base * k), (c + d) / 2 + (pb - pt) / 2 / (this.base * k), k); }
     follow() { const id = MI.state.lane; if (id && id !== this.seenLane && this.w > 600) this.fit(MI.trade.get(id), 345); else this.draw(); this.seenLane = id; }
     px(lon, lat) { let x = mx(lon) - this.cx; x -= Math.round(x); return [this.w / 2 + x * this.S, this.h / 2 + (my(lat) - this.cy) * this.S]; }

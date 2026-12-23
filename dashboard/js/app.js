@@ -24,6 +24,7 @@
     const links = $$('.jump a', box), mark = () => { if (cur !== id) return; let on = 0; p[2].forEach((x, i) => { if (document.getElementById(x[0]).getBoundingClientRect().top < 220) on = i; }); if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4 && scrollY > 0) on = links.length - 1; links.forEach((a, i) => i === on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); };
     addEventListener('scroll', mark, { passive: true }); mark();
   };
+  const scrolled = () => document.body.classList.toggle('scrolled', scrollY > 8); addEventListener('scroll', scrolled, { passive: true });
   const route = () => { const h = location.hash.slice(1); if (ORDER.includes(h)) show(h); else if (HOME[h]) show(HOME[h], h); else show(cur || 'overview'); };
   MI.go = (id, anchor) => { const h = '#' + (anchor || id); if (location.hash === h) route(); else location.hash = h; };
   addEventListener('hashchange', route);
