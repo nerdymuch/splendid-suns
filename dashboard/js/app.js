@@ -1,0 +1,68 @@
+// Shell: navigation, search, reporting period, alerts and freshness
+{
+  const { $, $$, esc, fmt: F } = MI, S = MI.store, ORDER = ['overview', 'live-vessels', 'congestion-risk', 'fleet-trade', 'emissions-esg'], drawn = {}, stale = {};
+  // Anchors inside a section, so links and search can jump to them
+  const HOME = { ais: 'live-vessels', 'intelligence-brief': 'live-vessels', 'diversion-calculator': 'congestion-risk', 'risk-map': 'congestion-risk', 'chokepoint-traffic': 'congestion-risk', 'risk-register': 'congestion-risk', 'port-congestion': 'congestion-risk', freight: 'fleet-trade', 'trade-growth': 'fleet-trade', 'fleet-supply': 'fleet-trade', valuations: 'fleet-trade', 'voyage-emissions': 'emissions-esg', 'cii-timeline': 'emissions-esg', regulations: 'emissions-esg' };
+  let cur;
+  const show = (id, anchor) => {
+    const v = MI.views[id], box = $('#v-' + id), change = cur !== id; cur = id; MI.tip(); close();
+    ORDER.forEach(k => { $('#v-' + k).hidden = k !== id; const a = $(`.nav [href="#${k}"]`); k === id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+    if (!drawn[id]) { drawn[id] = 1; v.render(box); frame(id, box); v.select(); } else if (stale[id]) v.update();
+    stale[id] = 0; if (change && !MI.calm()) box.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], 220);
+    const t = anchor && document.getElementById(anchor); if (t) t.scrollIntoView({ block: 'start' }); else if (change) scrollTo(0, 0);
+  };
+  // Page title and jump links for the longer sections
+  const PAGES = {
+    'live-vessels': ['Live <em>vessels</em>', 'Track ships once a provider is connected, and read what the data means this week.', [['ais', 'Vessel tracking'], ['intelligence-brief', 'Weekly brief']]],
+    'congestion-risk': ['Congestion <em>and risk</em>', 'Price a diversion, see where disruption is building and check port delays.', [['diversion-calculator', 'Suez or Cape'], ['risk-map', 'Risk map'], ['chokepoint-traffic', 'Traffic'], ['risk-register', 'Register'], ['port-congestion', 'Ports']]],
+    'fleet-trade': ['Fleet, valuations <em>and trade</em>', 'Follow freight rates, trade lanes and the ships on order.', [['freight', 'Freight'], ['trade-growth', 'Trade lanes'], ['fleet-supply', 'Fleet and orders'], ['valuations', 'Vessel values']]],
+    'emissions-esg': ['Emissions <em>and ESG</em>', 'See what a voyage emits and which rules apply to it.', [['voyage-emissions', 'Voyage emissions'], ['cii-timeline', 'CII timeline'], ['regulations', 'Regulations']]]
+  };
+  const frame = (id, box) => {
+    const p = PAGES[id]; if (!p) return;
+    box.insertAdjacentHTML('afterbegin', `<header class="page"><h1>${p[0]}</h1><p>${p[1]}</p></header><nav class="jump" aria-label="On this page">${p[2].map(x => `<a href="#${x[0]}">${x[1]}</a>`).join('')}</nav>`);
+    const links = $$('.jump a', box), mark = () => { if (cur !== id) return; let on = 0; p[2].forEach((x, i) => { if (document.getElementById(x[0]).getBoundingClientRect().top < 220) on = i; }); if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4 && scrollY > 0) on = links.length - 1; links.forEach((a, i) => i === on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); };
+    addEventListener('scroll', mark, { passive: true }); mark();
+  };
+  const route = () => { const h = location.hash.slice(1); if (ORDER.includes(h)) show(h); else if (HOME[h]) show(HOME[h], h); else show(cur || 'overview'); };
+  MI.go = (id, anchor) => { const h = '#' + (anchor || id); if (location.hash === h) route(); else location.hash = h; };
+  addEventListener('hashchange', route);
+
+  const pop = $('#pop'); let opener;
+  const close = () => { pop.hidden = true; $('#bell').setAttribute('aria-expanded', false); $('#fresh').setAttribute('aria-expanded', false); if (opener) { opener.focus({ preventScroll: true }); opener = null; } };
+  MI.pop = html => { opener = document.activeElement; pop.innerHTML = `<button type="button" class="x" aria-label="Close">×</button>${html}`; pop.hidden = false; $('.x', pop).onclick = close; $('.x', pop).focus(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) close(); }); document.addEventListener('pointerdown', e => { if (!pop.hidden && !pop.contains(e.target) && !e.target.closest('#bell,#fresh,.q')) { opener = null; close(); } });
+
+  // Alerts come from threshold rules on the data
+  const alerts = () => {
+    const n = MI.state.weeks, out = [];
+    MI.risk.points().forEach(c => { const s = MI.risk.score(c, n); if (s >= 50) out.push([`choke-${c.id}-${MI.level(s)}`, `${c.name} risk is ${MI.level(s).toLowerCase()}`, `Score ${F.n(s)}/100. Alert level is 50.`, 'risk-register']); });
+    MI.port.all().map(p => MI.port.stats(p, n)).filter(p => p.wait >= 60).forEach(p => out.push([`port-${p.p.id}`, `${p.p.name} waits exceed 60 hours`, `Average ${F.n(p.wait)} hours, ${F.pct(p.change, 0)} on the previous period.`, 'port-congestion']));
+    MI.freight.all().filter(s => Math.abs(MI.freight.move(s, n)) >= 10).forEach(s => out.push([`freight-${s.id}-${n}`, `${s.name} moved ${F.pct(MI.freight.move(s, n))}`, `Over the ${MI.periodName(n)}. Alert level is 10%.`, 'freight']));
+    return out;
+  };
+  const badge = () => { const k = alerts().filter(a => !MI.state.seen.includes(a[0])).length; $('#bell em').hidden = !k; $('#bell em').textContent = k; $('#bell').setAttribute('aria-label', `Notifications, ${k} new`); };
+  $('#bell').onclick = () => { if (!pop.hidden && $('#bell').getAttribute('aria-expanded') === 'true') return close(); const a = alerts(), seen = MI.state.seen; MI.pop(`<h2>Notifications</h2><p>${MI.tag('sample')} From threshold rules on the sample data.</p><ul style="margin-top:10px">${a.map(x => `<li><a href="#${x[3]}"><b>${esc(x[1])}</b></a>${seen.includes(x[0]) ? '' : ' <small style="color:var(--hi)">New</small>'}<p>${esc(x[2])}</p></li>`).join('') || '<li>No alerts for this period.</li>'}</ul>`); $('#bell').setAttribute('aria-expanded', true); MI.state.seen = [...new Set([...seen, ...a.map(x => x[0])])].slice(-60); MI.save(); badge(); };
+  $('#fresh').onclick = () => { if (!pop.hidden && $('#fresh').getAttribute('aria-expanded') === 'true') return close(); const d = F.date(MI.endDate()), r = (n, s, t) => `<li><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b>${n}</b>${MI.tag(s)}</div><p>${t}</p></li>`; MI.pop(`<h2>Data availability</h2><ul>${[['Freight markets', 'sample', `Weekly, to ${d}`], ['Trade lanes', 'sample', `Weekly, to ${d}`], ['Port congestion', 'sample', `Weekly, to ${d}`], ['Chokepoint risk', 'sample', `Weekly, to ${d}`], ['Fleet and orderbook', 'sample', `As of ${d}`], ['Regulations and CII factors', 'verified', 'IMO and European Commission, checked 23 Dec 2026'], ['Listed high-risk areas', 'verified', 'Names from JWLA-035, 16 Sep 2026. Boundaries not shown'], ['Coastlines', 'verified', 'Natural Earth, 1:110 million scale'], ['Vessel positions (AIS)', 'none', 'Needs a licensed provider'], ['Vessel values and asset markets', 'none', 'Needs data providers'], ['AI service', 'none', 'The brief uses fixed rules instead']].map(x => r(...x)).join('')}</ul>`); $('#fresh').setAttribute('aria-expanded', true); };
+
+  // Search
+  const q = $('#search'), res = $('#sres'); let at = 0, found = [];
+  const index = [...MI.trade.lanes().map(l => [l.name, 'Trade lane', () => { MI.set({ lane: l.id, choke: null, port: null }); MI.go('overview'); }]), ...MI.risk.points().map(c => [c.name, 'Chokepoint', () => { MI.set({ choke: c.id, lane: null, port: null }); MI.go('congestion-risk', 'risk-register'); }]), ...MI.port.all().map(p => [`${p.name}, ${p.country}`, 'Port', () => { MI.set({ port: p.id, lane: null, choke: null }); MI.go('congestion-risk', 'port-congestion'); }]), ...S.regulations.items.map(r => [r.name, 'Regulation', () => { MI.go('emissions-esg', 'regulations'); const d = $('#reg-' + r.id); if (d) { d.open = true; setTimeout(() => d.scrollIntoView({ block: 'start' }), 60); } }])];
+  const look = () => {
+    const t = q.value.trim().toLowerCase(), c = MI.ais.classify(q.value); if (!t) { res.hidden = true; q.setAttribute('aria-expanded', false); return; }
+    found = index.filter(x => (x[0] + ' ' + x[1]).toLowerCase().includes(t)).sort((a, b) => b[0].toLowerCase().startsWith(t) - a[0].toLowerCase().startsWith(t)).slice(0, 8);
+    found.push([`Vessel “${q.value.trim()}”`, 'Not connected', () => { MI.go('live-vessels'); setTimeout(() => { const i = $('#ais-q'); i.value = c.value || ''; i.dispatchEvent(new Event('input')); }, 80); }]);
+    at = Math.min(at, found.length - 1); res.innerHTML = found.map((x, i) => `<button type="button" role="option" id="so${i}" data-i="${i}" class="${i === at ? 'cur' : ''}" aria-selected="${i === at}"><span>${esc(x[0])}</span><small>${x[1]}</small></button>`).join(''); res.hidden = false; q.setAttribute('aria-expanded', true); q.setAttribute('aria-activedescendant', 'so' + at);
+  };
+  const take = i => { const f = found[i]; if (!f) return; q.value = ''; res.hidden = true; q.blur(); f[2](); };
+  q.oninput = () => { at = 0; look(); }; q.onfocus = look; q.onkeydown = e => { if (e.key === 'ArrowDown') { e.preventDefault(); at = (at + 1) % found.length; look(); } else if (e.key === 'ArrowUp') { e.preventDefault(); at = (at + found.length - 1) % found.length; look(); } else if (e.key === 'Enter' && !res.hidden) take(at); else if (e.key === 'Escape') { res.hidden = true; q.blur(); } };
+  res.onpointerdown = e => { e.preventDefault(); const b = e.target.closest('[data-i]'); if (b) take(+b.dataset.i); }; q.onblur = () => { res.hidden = true; };
+
+  const per = $('#period'); per.value = MI.state.weeks; if (!per.value) { MI.state.weeks = 4; per.value = 4; }
+  per.onchange = () => MI.set({ weeks: +per.value });
+  MI.on('state:weeks', () => { ORDER.forEach(k => { stale[k] = 1; }); MI.views[cur].update(); stale[cur] = 0; badge(); });
+  let queued; ['lane', 'choke', 'port'].forEach(k => MI.on('state:' + k, () => { if (queued) return; queued = 1; queueMicrotask(() => { queued = 0; ORDER.forEach(o => { if (o !== cur) stale[o] = 1; }); if (drawn[cur]) MI.views[cur].select(); }); }));
+  MI.on('voyage', () => { stale['live-vessels'] = 1; });
+  $('#fdate').textContent = F.short(MI.endDate()); badge(); MI.getVoyageReady = true;
+  route();
+}
