@@ -2,12 +2,28 @@
 {
   const S = MI.store, clamp = v => Math.max(0, Math.min(100, v));
 
+  // ---- Chokepoint traffic (IMF PortWatch). Its last week can end before the sample data does. ----
+  const T = S.traffic, tid = Object.fromEntries(T.points.map(p => [p.id, p])), [ty, tm, td] = T.meta.as_of.split('-').map(Number), END = new Date(ty, tm - 1, td), TONNES = 4;
+  const yearOf = b => { const d = new Date(END); d.setDate(d.getDate() - b * 7); return d.getFullYear(); };
+  // Weeks back to the same week of 2023
+  const to2023 = b => b + 52 * (yearOf(b) - 2023);
+  // One week's average per day. seg 0 to 3 is a ship type, 4 is thousand tonnes of cargo, and none is all ships
+  const day = (p, b, seg) => { const at = i => p.week[i][p.week[i].length - 1 - b]; return seg === TONNES ? at(TONNES) : (seg == null ? at(0) + at(1) + at(2) + at(3) : at(seg)) / 7; };
+  const weeks = (n, back) => Array.from({ length: n }, (_, i) => back + i);
+  MI.flow = {
+    TONNES, end: END, all: () => T.points, get: id => tid[id], scored: id => S.chokepoints.points.some(c => c.id === id),
+    mean: (id, n, back = 0, seg) => MI.avg(weeks(n, back).map(b => day(tid[id], b, seg))),
+    now(id, n, back = 0, seg) { const now = MI.flow.mean(id, n, back, seg), base = MI.avg(weeks(n, back).map(b => day(tid[id], to2023(b), seg))); return { now, base, change: MI.change(now, base) }; },
+    months: () => T.points[0].month[0].map((_, i) => new Date(2019, i, 1)),
+    monthly: (id, seg) => seg == null ? tid[id].month[0].map((_, i) => MI.sum([0, 1, 2, 3].map(k => tid[id].month[k][i]))) : tid[id].month[seg]
+  };
+  for (const c of S.chokepoints.points) { c.lon = tid[c.id].lon; c.lat = tid[c.id].lat; }
+
   // ---- Chokepoint risk ----
-  const allSeg = (rows, n, back, seg) => MI.sum(rows.filter((_, i) => seg == null || i === seg).map(r => MI.avg(MI.slice(r, n, back))));
   MI.risk = {
     points: () => S.chokepoints.points,
     get: id => S.chokepoints.points.find(c => c.id === id),
-    traffic: (c, n, back = 0, seg) => { const now = allSeg(c.traffic, n, back, seg), base = allSeg(c.traffic_2023, n, back, seg); return { now, base, change: MI.change(now, base) }; },
+    traffic: (c, n, back = 0, seg) => MI.flow.now(c.id, n, back, seg),
     // Lost traffic counts more than extra traffic, which only adds crowding
     parts(c, n, back = 0) { const ch = MI.risk.traffic(c, n, back).change; return { geopolitical: MI.avg(MI.slice(c.geopolitical, n, back)), security: c.security, traffic: clamp(ch < 0 ? -ch * 1.4 : ch * .6), weather: c.weather, infrastructure: c.infrastructure }; },
     score(c, n, back = 0) { const p = MI.risk.parts(c, n, back), w = S.chokepoints.weights; return MI.sum(Object.keys(w).map(k => p[k] * w[k])); },
@@ -91,9 +107,10 @@
 
   // ---- Rule-based briefing. Deterministic: the same data always gives the same text. ----
   MI.brief = n => {
-    const F = MI.fmt, out = [], add = (cat, pri, headline, metric, why, impact, action, go, src = 'sample') => out.push({ cat, pri, headline, metric, why, impact, action, go, src });
+    const F = MI.fmt, out = [], add = (cat, pri, headline, metric, why, impact, action, go, src = 'sample', when) => out.push({ cat, pri, headline, metric, why, impact, action, go, src, when });
     const sg = MI.signals(n), per = MI.periodName(n);
-    const c = sg.choke.c, sc = sg.choke.score; add('Geopolitical', sc >= 70 ? 3 : 2, `${c.name} is the most disrupted chokepoint`, `Risk ${F.n(sc)}/100, transits ${F.pct(sg.choke.t.change, 0)} against 2023`, c.summary, 'Longer routings, higher insurance and less reliable schedules on lanes that use it.', `Price the alternative (${c.alternative}) before fixing.`, 'congestion-risk');
+    const c = sg.choke.c, sc = sg.choke.score; add('Geopolitical', sc >= 70 ? 3 : 2, `${c.name} is the most disrupted chokepoint`, `Sample risk score ${F.n(sc)}/100. Recorded transits ${F.n(sg.choke.t.now, 1)} a day, ${F.pct(sg.choke.t.change, 0)} on 2023 (IMF PortWatch)`, c.summary, 'Longer routings, higher insurance and less reliable schedules on lanes that use it.', `Price the alternative (${c.alternative}) before fixing.`, 'congestion-risk');
+    const sz = MI.flow.now('suez', n), cp = MI.flow.now('cape', n); if (sz.change < -15 && cp.change > 15) add('Operational', 2, 'Many ships still sail round Africa instead of using Suez', `Suez ${F.pct(sz.change, 0)} and Cape of Good Hope ${F.pct(cp.change, 0)} against the same weeks of 2023`, 'DataHub, which publishes the figures, links the Red Sea fall to attacks on shipping since late 2023.', 'Longer voyages keep more ships busy for the same cargo.', 'Compare both routes in the calculator.', 'chokepoint-history', 'verified', `IMF PortWatch, to ${F.date(MI.flow.end)}`);
     const s = sg.freight.s, m = sg.freight.move; add('Commercial', Math.abs(m) >= 10 ? 3 : 2, `${s.name} ${m >= 0 ? 'rose' : 'fell'} the most`, `${F.pct(m)} over the ${per}, now ${F.n(MI.freight.last(s))} ${s.unit}`, `${s.kind}s react first when supply of ships tightens or loosens.`, m >= 0 ? 'Charterers pay more on open positions. Owners gain on spot exposure.' : 'Owners on spot terms earn less. Charterers can wait on cover.', m >= 0 ? 'Charterers: review forward cover this week.' : 'Owners: test period cover against spot.', 'fleet-trade');
     const p = sg.port; add('Operational', p.wait >= 60 ? 3 : 2, `${p.p.name} has the longest wait`, `${F.n(p.wait)} hours at anchorage, ${F.pct(p.change, 0)} on the previous period`, 'Waiting time burns charter days and breaks connections downstream.', 'Demurrage exposure and missed berth windows.', 'Confirm berth windows and consider slow steaming on approach.', 'congestion-risk');
     const L = MI.trade.all(n), exp = L.filter(x => x.high).sort((a, b) => b.now - a.now)[0]; if (exp) add('Geopolitical', 2, `${exp.l.name} carries the most trade through high-risk waters`, `${F.n(exp.now, 2)}M TEU, exposure ${F.n(exp.exposure)}/100`, `The lane passes ${exp.l.chokepoints.map(i => MI.risk.get(i).name).join(', ')}.`, 'A closure would remove this capacity at short notice.', 'Agree fallback routing and surcharge terms with carriers.', 'overview');
