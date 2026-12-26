@@ -64,6 +64,6 @@
   MI.on('state:weeks', () => { ORDER.forEach(k => { stale[k] = 1; }); MI.views[cur].update(); stale[cur] = 0; badge(); });
   let queued; ['lane', 'choke', 'port'].forEach(k => MI.on('state:' + k, () => { if (queued) return; queued = 1; queueMicrotask(() => { queued = 0; ORDER.forEach(o => { if (o !== cur) stale[o] = 1; }); if (drawn[cur]) MI.views[cur].select(); }); }));
   MI.on('voyage', () => { stale['live-vessels'] = 1; });
-  $('#fdate').textContent = F.short(MI.endDate()); badge(); MI.getVoyageReady = true;
+  badge(); MI.getVoyageReady = true;
   route();
 }
