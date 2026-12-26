@@ -126,3 +126,6 @@ input::placeholder{text-overflow:ellipsis}#search:placeholder-shown{text-overflo
 #chokepoint-history .tools select{flex:1 1 180px;min-width:0}#chokepoint-history .note{margin-top:14px}
 @media(min-width:900px){#rmap.tall{height:560px}}
 .stage .left>p.two{display:flex;gap:6px;white-space:nowrap}
+/* UNCTAD sections */
+.vscroll{max-height:460px;overflow:auto}#port-facts .tools select,#seaborne-trade .tools select,#connectivity .tools select,#country-profile .tools select{flex:1 1 180px;min-width:0}
+code{font-size:13px}
