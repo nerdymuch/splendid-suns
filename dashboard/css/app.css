@@ -129,3 +129,7 @@ input::placeholder{text-overflow:ellipsis}#search:placeholder-shown{text-overflo
 /* UNCTAD sections */
 .vscroll{max-height:460px;overflow:auto}#port-facts .tools select,#seaborne-trade .tools select,#connectivity .tools select,#country-profile .tools select{flex:1 1 180px;min-width:0}
 code{font-size:13px}
+
+/* Vessel values */
+#v-tools{display:contents}#v-head .legend{flex-basis:100%;margin:6px 0 0}#valuations .tools select,#valuations .tools input{min-width:0}.vset{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:10px}.vset label{display:grid;gap:6px;font-size:13.5px;color:var(--mut)}.vset input,.vset select{width:100%;min-width:0}
+@media(max-width:767px){#valuations .tools select,#valuations .tools input{flex:1 1 150px}#valuations #vm,#valuations #vq{flex-basis:100%}}

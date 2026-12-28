@@ -16,9 +16,4 @@
     classify(q) { q = q.trim(); if (!q) return { kind: 'empty' }; const d = q.replace(/^imo\s*/i, ''); if (/^\d{7}$/.test(d)) { const sum = [...d.slice(0, 6)].reduce((s, c, i) => s + c * (7 - i), 0); return { kind: 'imo', value: d, ok: sum % 10 === +d[6] }; } if (/^\d{9}$/.test(d)) return { kind: 'mmsi', value: d, ok: true }; if (/^\d+$/.test(d)) return { kind: 'number', value: d, ok: false }; return { kind: 'name', value: q, ok: q.length > 1 }; },
     search: q => ais.provider ? ais.provider.search(q) : Promise.resolve({ status: 'not_connected', vessels: [] })
   };
-  const val = {};
-  MI.valuations = {
-    MODULES: [['newbuilding', 'Newbuilding prices', 'Contract prices by ship type and size, with the gap to second-hand values.', 'Million USD per ship'], ['secondhand', 'Second-hand valuations', 'Values for five, ten and fifteen-year-old ships, with a range.', 'Million USD per ship'], ['transactions', 'Sale and purchase deals', 'A searchable list of sales with price, age, buyer region and terms.', 'Deals per week'], ['scrap', 'Scrap steel prices', 'Regional scrap prices that set the floor for recycling offers.', 'USD per tonne'], ['recycling', 'Ship recycling prices', 'Offers per light displacement tonne by recycling region.', 'USD per LDT'], ['history', 'Asset value history', 'Value movements over the cycle, compared with earnings.', 'Index or million USD'], ['curves', 'Depreciation and age curves', 'Value by age against a straight-line book value and scrap floor.', 'Million USD by age']],
-    status: id => val[id] ? 'connected' : 'none', connect: (id, p) => { val[id] = p; MI.emit('valuations', id); }
-  };
 }
