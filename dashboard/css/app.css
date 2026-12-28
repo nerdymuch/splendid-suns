@@ -3,9 +3,9 @@
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:158px}html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Poppins,system-ui,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(1100px 720px at 88% -12%,rgba(52,118,172,.34),transparent 70%),radial-gradient(900px 620px at 0 108%,rgba(52,211,153,.12),transparent 70%)}
-/* The ship behind each page title, lit like a night sea: navy sky, emerald horizon */
-main{position:relative}.view:not(.stage)::before{content:"";position:absolute;z-index:-1;top:0;right:0;width:min(860px,64vw);height:400px;background:radial-gradient(1px 1px at 12% 22%,#fff,transparent),radial-gradient(1.4px 1.4px at 31% 12%,#cfe4ff,transparent),radial-gradient(1px 1px at 68% 26%,#fff,transparent),radial-gradient(1.4px 1.4px at 88% 38%,#cfe4ff,transparent),radial-gradient(1px 1px at 80% 15%,#fff,transparent),linear-gradient(180deg,#0b2036 0,#17486a 42%,#2c927f 76%,#4aa79b 77.5%,#0d2a44 100%),url(../img/ship.webp) 62% 0/auto 404px no-repeat;background-blend-mode:normal,normal,normal,normal,normal,multiply,normal;-webkit-mask:linear-gradient(90deg,transparent 0,#000 38%,#000 86%,transparent),linear-gradient(180deg,#000 62%,transparent 98%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent 0,#000 38%,#000 86%,transparent),linear-gradient(180deg,#000 62%,transparent 98%);mask-composite:intersect;pointer-events:none}
+body::before{content:"";position:fixed;inset:-40px;z-index:-2;background:linear-gradient(180deg,rgba(6,18,34,.62),rgba(6,26,42,.82) 45%,rgba(4,10,20,.9)),url(../img/harbour.webp) 50% 42%/cover no-repeat;filter:blur(14px)}
+/* The harbour photo: soft and dark behind every page, sharp behind each page title */
+main{position:relative}.view:not(.stage)::before{content:"";position:absolute;z-index:-1;top:0;right:0;width:min(860px,64vw);height:400px;background:linear-gradient(180deg,rgba(11,33,57,.5),rgba(20,72,100,.2) 40%,rgba(28,110,112,.28) 72%,rgba(5,16,32,.7)),url(../img/harbour.webp) 100% -205px/auto 800px no-repeat;-webkit-mask:linear-gradient(90deg,transparent 22%,#000 62%,#000 90%,transparent),linear-gradient(180deg,#000 62%,transparent 98%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent 22%,#000 62%,#000 90%,transparent),linear-gradient(180deg,#000 62%,transparent 98%);mask-composite:intersect;pointer-events:none}
 h1,h2,h3,p{margin:0}h1{font-size:32px;font-weight:500;line-height:1.12;letter-spacing:-.04em}h2{font-size:23px;font-weight:500;line-height:1.25;letter-spacing:-.025em}h3{font-size:15.5px;font-weight:500;line-height:1.35;letter-spacing:-.01em}
 h1 em,h2 em{font-family:var(--serif);font-weight:400;color:#B9D6EE;letter-spacing:-.02em}
 table,.num,.hb,.tr,.kpi .v,.kpi .d,dd,.diff b,.fields input,.parts b{font-family:var(--data);font-variant-numeric:tabular-nums}
@@ -133,3 +133,5 @@ code{font-size:13px}
 /* Vessel values */
 #v-tools{display:contents}#v-head .legend{flex-basis:100%;margin:6px 0 0}#valuations .tools select,#valuations .tools input{min-width:0}.vset{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:10px}.vset label{display:grid;gap:6px;font-size:13.5px;color:var(--mut)}.vset input,.vset select{width:100%;min-width:0}
 @media(max-width:767px){#valuations .tools select,#valuations .tools input{flex:1 1 150px}#valuations #vm,#valuations #vq{flex-basis:100%}}
+/* Overview: the photo shows faintly through the sea on the map */
+.stagemap::before{content:"";position:absolute;inset:-12px;background:url(../img/harbour.webp) 50% 36%/cover no-repeat;filter:blur(4px)}.stagemap .map{background:none}
