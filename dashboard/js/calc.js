@@ -55,7 +55,8 @@
 
   // ---- Freight ----
   MI.freight = {
-    all: () => S.market.series, get: id => S.market.series.find(s => s.id === id),
+    list: () => S.market.series, all: () => S.market.series.filter(s => s.main), // alerts and signals use the three main rates only, so one market is not reported twice
+    get: id => S.market.series.find(s => s.id === id),
     last(s, back = 0) { let i = s.values.length - 1 - back; while (i > 0 && s.values[i] == null) i--; return s.values[i]; }, // a week with no published figure uses the one before it
     move: (s, n) => MI.change(MI.freight.last(s), MI.freight.last(s, n))
   };

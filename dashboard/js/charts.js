@@ -20,7 +20,7 @@
     line(el, o) {
       mount(el, (W, first) => {
         const H = o.height || 230, L = 46, R = o.series.length > 1 ? 14 : 14, T = 14, B = 26, n = o.labels.length, all = o.series.flatMap(x => x.values).filter(v => v != null).concat((o.refs || []).map(r => r.v));
-        let lo = Math.min(...all), hi = Math.max(...all); const pad = (hi - lo || Math.abs(hi) || 1) * .12; lo = o.zero ? Math.min(0, lo) : lo - pad; hi += pad;
+        let lo = Math.min(...all), hi = Math.max(...all); const pad = (hi - lo || Math.abs(hi) || 1) * .12; lo = o.zero && lo >= 0 ? 0 : lo - pad; hi += pad;
         const x = i => L + (n > 1 ? i / (n - 1) : .5) * (W - L - R), y = v => T + (hi - v) / (hi - lo) * (H - T - B), fm = o.fmt || (v => F.n(v));
         let g = ticks(lo, hi, 4).map(t => s('line', { x1: L, x2: W - R, y1: y(t), y2: y(t), class: 'grid' }) + s('text', { x: L - 8, y: y(t) + 4, class: 'ax', 'text-anchor': 'end' }, (o.axis || compact)(t))).join('');
         const step = Math.max(1, Math.ceil(n / Math.max(2, Math.floor((W - L) / 84)))); for (let i = n - 1; i >= 0; i -= step) if (x(i) > L + 14 || i === 0) g += s('text', { x: i === n - 1 && o.tick ? W - 2 : Math.min(x(i), W - 22), y: H - 7, class: 'ax', 'text-anchor': i === n - 1 && o.tick ? 'end' : 'middle' }, (o.tick || F.short)(o.labels[i]));
