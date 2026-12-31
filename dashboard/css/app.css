@@ -116,9 +116,9 @@ body::after{content:"";position:fixed;inset:0 0 auto;height:96px;z-index:19;back
 input::placeholder{text-overflow:ellipsis}#search:placeholder-shown{text-overflow:ellipsis}
 @media(min-width:1181px) and (max-width:1520px){.to{display:none}}
 @media(min-width:1181px) and (max-width:1420px){.brand{font-size:18px;gap:6px}.top{gap:7px;padding-left:16px}.nav{margin:0 2px 0 4px}.nav a{padding:0 9px;font-size:13px}.stage{--lw:276px;--rw:300px}.stage .left h1{font-size:22.5px}.stage .right .tag{font-size:12px;padding-left:8px;padding-right:8px}.stage .right h3{font-size:14.5px}.stage .right>header{gap:6px}.kpi .spark{width:44px}.kpi .d{letter-spacing:-.02em}.stage .map .mkey{font-size:12px;gap:2px 10px}}
-@media(min-width:1181px) and (max-height:860px){.stage,.stage .left,.sigs{gap:10px}.sig{padding:10px 16px}.sig p{font-size:12.5px;line-height:1.4}.sig b.big{font-size:21px}.sig .n{font-size:15px}.kpi{padding:7px 14px}.kpi .v{font-size:23px}.stage .right{padding:14px 18px}.stage .right .legend{font-size:12.5px;margin:2px 0 4px}.stage .right>.sub{font-size:12.5px;line-height:1.35}}
+@media(min-width:1181px) and (max-height:920px){.stage,.stage .left,.sigs{gap:10px}.sig{padding:10px 16px}.sig p{font-size:12.5px;line-height:1.4}.sig b.big{font-size:21px}.sig .n{font-size:15px}.kpi{padding:7px 14px}.kpi .v{font-size:23px}.stage .right{padding:14px 18px}.stage .right .legend{font-size:12.5px;margin:2px 0 4px}.stage .right>.sub{font-size:12.5px;line-height:1.35}}
 /* Short windows: the one-line advice moves out of the cards (it is one click away) so the page still fits */
-@media(min-width:1181px) and (max-height:790px){.sig p{display:none}.sig{padding:9px 16px}.stage .right>.sub{display:none}}
+@media(min-width:1181px) and (max-height:840px){.sig p{display:none}.sig{padding:9px 16px}.stage .right>.sub{display:none}}
 @media(min-width:1181px) and (max-height:670px){.stage,.stage .left,.sigs{gap:8px}.sig{padding:5px 16px}.stage .left h1{padding-top:0}.kpi .d br,.kpi .d br+small{display:none}.kpi .d{align-items:center}.stage{grid-template-rows:minmax(380px,1fr) auto}.stage .right{padding:12px 16px}}
 /* Chokepoint history */
 .mkey .ks{width:10px;height:10px;border-radius:50%;background:transparent;border:2px solid #8FC7EE}
@@ -140,3 +140,8 @@ code{font-size:13px}
 .block.hot .head .verdict{color:#A7F3D0;max-width:none}.jump a.hot:not([aria-current]){color:#6EE7B7}
 .page+section.block{margin-top:4px}#intelligence-brief .head p{max-width:none}
 .kpi .d .on{font-size:12px;white-space:nowrap}@media(min-width:1181px) and (max-width:1420px){.kpi .d{gap:4px}.kpi .spark{width:40px}}
+/* On phones the risk map's legend sits under the map, so it never covers a circle */
+@media(max-width:767px){#rmap{height:auto}#rmap canvas{position:relative;height:460px}#rmap .mkey{position:static;max-width:none;width:auto;margin-top:6px}}
+.mkey .tag.sample i{background:var(--mod)}.stage .mkey .kw{background:#8FC7EE}
+/* Tablet and phone: the Overview legend sits under its map too */
+@media(max-width:1180px){.stage>.stagemap{height:auto;min-height:0}.stagemap .map{position:relative;inset:auto}.stagemap .map canvas{position:relative;height:clamp(420px,52vh,560px)}.stage .map .mkey{position:static;width:auto;max-width:none;border-radius:0;padding:10px 14px}}
