@@ -2,7 +2,7 @@
 {
   const { $, $$, esc, fmt: F, chart: K } = MI, V = () => MI.store.values, C = MI.C;
   const st = { view: 'newbuild', nb: 'vlcc', nspan: 120, sh: 'vlcc', hist: 'vlcc', hage: '5', hspan: 120, cmp: 'val', deal: 'all', dq: '', dsort: 'new', steel: 'India', pspan: 120, rec: 'Tanker', cv: 'vlcc', cbr: 's', price: null, life: 25, ldt: null, yard: 'India' };
-  const VIEWS = [['newbuild', 'Newbuilding prices'], ['second', 'Second-hand values'], ['deals', 'Sale and purchase deals'], ['steel', 'Scrap steel prices'], ['recycle', 'Ship recycling prices'], ['history', 'Asset value history'], ['curve', 'Value by age']];
+  const VIEWS = [['newbuild', 'Newbuilding prices'], ['second', 'Second-hand values'], ['deals', 'Sale and purchase deals'], ['steel', 'Scrap steel prices'], ['history', 'Asset value history'], ['curve', 'Value by age']];
   const SPAN = { 12: '1 year', 60: '5 years', 120: '10 years', 0: 'All years' }, AGE = { 0: 'Ready-built resale', 5: '5 years old', 10: '10 years old', 15: '15 years old' }, BC = { f: C.main, s: C.amber, x: C.violet }, REC = { Tankers: 'Tanker', 'Dry bulk': 'Bulker', Containers: 'Container' };
   const mon = d => d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }), day = s => F.date(new Date(s + 'T00:00')), money = v => '$' + F.n(v, v % 1 ? (v * 10 % 1 ? 2 : 1) : 0) + 'M', no = f => x => x == null ? 'no figure' : f(x);
   const months = (n, end) => { const [y, m] = end.split('-').map(Number); return Array.from({ length: n }, (_, i) => new Date(y, m - 1 - (n - 1 - i), 1)); }, weeks = n => { const e = new Date(V().meta.week_end + 'T00:00'); return Array.from({ length: n }, (_, i) => { const d = new Date(e); d.setDate(d.getDate() - 7 * (n - 1 - i)); return d; }); };
@@ -63,17 +63,6 @@
         put('v-src', `Source: ${src('Best Oasis', 'Best Oasis weekly reports')}, 5 Dec 2025 to 20 Nov 2026. Not live. Some weeks have no report, and the line joins those gaps.`); put('v-table', K.table(['Week ending', 'HMS 1&2, USD per tonne', 'Shredded, USD per tonne'], L.map((d, i) => [F.date(d), no(F.n)(s.hms[i]), no(F.n)(s.shred[i])]).reverse()));
       }
     },
-    recycle: {
-      tools: () => menu('vt', 'Ship type', [['Tanker', 'Tankers'], ['Bulker', 'Bulk carriers'], ['Container', 'Container ships']], st.rec), ok: () => true,
-      draw() {
-        const R = V().recycling[st.rec], CC = { Bangladesh: C.main, India: C.amber, Pakistan: C.violet, Türkiye: C.sky }, N = Object.keys(R), L = weeks(R.India.v.length), top = MI.max(N, c => last(R[c].v)), low = MI.max(N, c => -last(R[c].v));
-        put('v-head', head(`Recycling price, ${{ Tanker: 'tankers', Bulker: 'bulk carriers', Container: 'container ships' }[st.rec]}`, '$' + F.n(last(R[top].v)), `per tonne of ship weight (LDT) in ${top}, the highest`, `${low} is the lowest at $${F.n(last(R[low].v))}. LDT is the weight of the empty ship. Prices for the week to 20 Nov 2026.`) + K.legend(N.map(c => [c, CC[c], 'line'])));
-        plot({ labels: L, join: 5, tick: undefined, when: undefined, unit: 'USD per LDT', fmt: no(x => F.n(x)), series: N.map(c => ({ name: c, values: R[c].v, color: CC[c] })), label: `Recycling prices by country, ${st.rec}` });
-        $('#v-more', el).innerHTML = `<h3 style="margin:18px 0 6px">Later quotes, week to 20 Dec 2026</h3>${K.legend([['Best Oasis, via VesselNexus', C.main], ['Frelsea, approximate', C.slate]])}<div id="v-bars"></div>`;
-        K.bars($('#v-bars', el), N.map(c => ({ id: c, name: c, bars: [[R[c].o, 'Best Oasis', C.main], [R[c].f, 'Frelsea', C.slate]].filter(x => x[0] != null).map(x => ({ v: x[0], name: x[1], color: x[2], text: '$' + F.n(x[0]) })) })));
-        put('v-src', `Source: ${src('Best Oasis', 'Best Oasis weekly reports')}, 5 Dec 2025 to 20 Nov 2026. Not live. These are price indications, and a firm offer depends on the ship. Some weeks have no report. Later quotes come from ${src('Best Oasis, via', 'Best Oasis via VesselNexus')} (18 Dec) and ${src('Frelsea')} (week to 20 Dec), so they are not joined to the line.`); put('v-table', K.table(['Week ending', ...N.map(c => c + ', USD per LDT')], L.map((d, i) => [F.date(d), ...N.map(c => no(F.n)(R[c].v[i]))]).reverse()));
-      }
-    },
     history: {
       tools() { const s = V().history.find(x => x.id === st.hist), a = Object.keys(s.ages); if (!a.includes(st.hage)) st.hage = a.includes('5') ? '5' : a[0]; const t = V().charter[st.hist]; if (!t) st.cmp = 'val'; return menu('vt', 'Ship type', groups(V().history), st.hist) + menu('va', 'Ship age', a.map(x => [x, AGE[x]]), st.hage) + menu('vn', 'History', spans, st.hspan) + (t ? menu('vc', 'Compare', [['val', 'Value only'], ['tc', 'Against charter earnings']], st.cmp) : ''); },
       ok: () => !!V().history.find(x => x.id === st.hist).ages[st.hage].ok,
@@ -111,7 +100,7 @@
   const draw = () => { const d = DRAW[st.view]; $('#v-tag', el).innerHTML = d.ok() ? MI.tag('verified', 'latest figures') : '<span class="tag none" title="From a public archive. Not checked against the publisher’s report."><i aria-hidden="true"></i>Archive figures, not checked</span>'; const open = $('#v-table details', el)?.open; d.draw(); if (open && $('#v-table details', el)) $('#v-table details', el).open = true; };
   // Rebuild the menus and the drawing area when the choice changes
   const reset = () => { const old = $('#v-plot', el); old.replaceWith(Object.assign(document.createElement('div'), { id: 'v-plot', className: 'plot' })); $('#v-more', el).innerHTML = ''; put('v-tools', DRAW[st.view].tools()); draw(); };
-  const SET = { newbuild: { vt: 'nb', vn: 'nspan' }, second: { vt: 'sh' }, deals: { vt: 'deal', vn: 'dsort' }, steel: { vt: 'steel', vn: 'pspan' }, recycle: { vt: 'rec' }, history: { vt: 'hist', va: 'hage', vn: 'hspan', vc: 'cmp' }, curve: { vt: 'cv', va: 'cbr' } };
+  const SET = { newbuild: { vt: 'nb', vn: 'nspan' }, second: { vt: 'sh' }, deals: { vt: 'deal', vn: 'dsort' }, steel: { vt: 'steel', vn: 'pspan' }, history: { vt: 'hist', va: 'hage', vn: 'hspan', vc: 'cmp' }, curve: { vt: 'cv', va: 'cbr' } };
   MI.values = {
     html: () => `<section class="block" id="valuations"><div class="head"><h2>Vessel values and asset markets</h2><span id="v-tag"></span><p>Choose what to look at.</p></div><div class="card"><div class="tools">${menu('vm', 'What to show', VIEWS, st.view)}<span id="v-tools"></span></div><header id="v-head"></header><div class="plot" id="v-plot"></div><p class="sub" id="v-src" style="margin-top:8px"></p><div id="v-table"></div><div id="v-more"></div></div></section>`,
     files: () => V().meta.files.map(f => `<tr><td>${esc(f[0])}</td><td>${esc(f[1])}</td><td>${esc(f[2])}</td><td>${f[3].map(x => `<a href="${x[1]}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(' ')}</td><td>n/a</td></tr>`).join(''),
@@ -125,5 +114,26 @@
       el.addEventListener('input', e => { const id = e.target.id, v = e.target.value; if (id === 'vq') { st.dq = v; draw(); } else if (id === 'cv-price') { st.price = v === '' ? null : +v; draw(); } else if (id === 'cv-life') { st.life = +v; draw(); } else if (id === 'cv-ldt') { st.ldt = v === '' ? null : Math.max(0, +v); draw(); } });
       reset();
     }
+  };
+
+  // ---- Ship recycling: a section of its own on Fleet & Trade ----
+  const RT = [['Tanker', 'Tankers'], ['Bulker', 'Bulk carriers'], ['Container', 'Container ships']], RC = { Bangladesh: C.main, India: C.amber, Pakistan: C.violet, Türkiye: C.sky };
+  // Best Oasis reports are dated on the Friday, two days before each week ends
+  const fridays = n => weeks(n).map(d => { const x = new Date(d); x.setDate(x.getDate() - 2); return x; });
+  let R0; const best = R => MI.max(Object.keys(R), c => last(R[c].v)), rp = (id, h) => { $('#' + id, R0).innerHTML = h; };
+  const prices = () => {
+    const R = V().recycling[st.rec], N = Object.keys(R), L = fridays(R.India.v.length), top = best(R), low = MI.max(N, c => -last(R[c].v)), word = RT.find(x => x[0] === st.rec)[1].toLowerCase();
+    rp('r-head', head(`Price paid for ${word}`, '$' + F.n(last(R[top].v)), `per tonne of ship weight (LDT) in ${top}, the highest`, `${F.pct(MI.change(last(R[top].v), first(R[top].v)), 0)} since ${F.date(L[firstAt(R[top].v)])}. ${low} is the lowest at $${F.n(last(R[low].v))}. LDT is the weight of the empty ship.`) + K.legend(N.map(c => [c, RC[c], 'line'])));
+    K.line($('#r-plot', R0), { height: 280, labels: L, join: 5, unit: 'USD per LDT', fmt: no(x => F.n(x)), series: N.map(c => ({ name: c, values: R[c].v, color: RC[c] })), label: `Recycling prices by country, ${word}` });
+    rp('r-src', `Source: ${src('Best Oasis', 'Best Oasis weekly reports')}, 5 Dec 2025 to 20 Nov 2026. Not live. These are price indications, and a firm offer depends on the ship. Some weeks have no report.`);
+    rp('r-table', K.table(['Report date', ...N.map(c => c + ', USD per LDT')], L.map((d, i) => [F.date(d), ...N.map(c => no(F.n)(R[c].v[i]))]).reverse()));
+    K.bars($('#r-bars', R0), N.map(c => ({ id: c, name: c, bars: [[R[c].o, 'Best Oasis', C.main], [R[c].f, 'Frelsea', C.slate]].filter(x => x[0] != null).map(x => ({ v: x[0], name: x[1], color: x[2], text: '$' + F.n(x[0]) })) })));
+    rp('r-src2', `Source: ${src('Best Oasis, via', 'Best Oasis via VesselNexus')} (18 Dec) and ${src('Frelsea')} (week to 20 Dec). These come from different reports, so they are not joined to the line.`);
+  };
+  MI.recycling = {
+    // The headline used on the Overview and in the brief: the best tanker price
+    lead() { const R = V().recycling.Tanker, country = best(R), v = R[country].v, L = fridays(v.length); return { country, now: last(v), change: MI.change(last(v), first(v)), from: L[firstAt(v)], values: v }; },
+    html: () => { const l = MI.recycling.lead(); return `<section class="block hot" id="ship-recycling"><div class="head"><h2>Ship recycling</h2>${MI.tag('verified', 'latest figures')}<p class="verdict">Recyclers in ${l.country} pay ${F.n(l.change)}% more for tankers than in December 2025.</p></div><div class="grid"><div class="card s8 full"><div class="tools">${menu('r-type', 'Ship type', RT, st.rec)}</div><header id="r-head"></header><div class="plot" id="r-plot"></div><p class="sub" id="r-src" style="margin-top:8px"></p><div id="r-table"></div></div><div class="card s4 full"><header><h3>Later quotes, December 2026</h3></header>${K.legend([['Best Oasis', C.main], ['Frelsea, approximate', C.slate]])}<div id="r-bars"></div><p class="sub" id="r-src2" style="margin-top:8px"></p></div>${MI.facts.scrapHTML()}</div></section>`; },
+    render(root) { R0 = $('#ship-recycling', root); $('#r-type', R0).onchange = e => { st.rec = e.target.value; prices(); }; prices(); }
   };
 }

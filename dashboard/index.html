@@ -6,30 +6,30 @@
 <meta name="claude:search" content="A global shipping intelligence dashboard. People explore a world trade map, compare growth with risk, price a Suez or Cape voyage, check port congestion, freight, fleet supply and emissions rules. Night-sea navy glass look with emerald accents, with maps and charts. Freight rates come from Drewry, the Baltic Exchange, Freightos and Fearnleys, chokepoint traffic comes from IMF PortWatch, and port, seaborne trade and shipbuilding statistics come from UNCTAD; regulations are verified; most other market figures are sample data.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Poppins:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@1,8..60,400..500&display=swap">
-<link rel="stylesheet" href="css/app.css?v=93739fb4">
+<link rel="stylesheet" href="css/app.css?v=715bb802">
 <script>/* Clean address on the public site: hide the file name */if(location.hostname.endsWith('.github.io')&&location.pathname.endsWith('/index.html'))history.replaceState(null,'',location.pathname.slice(0,-10)+location.search+location.hash)</script>
 </head>
 <body>
 <header class="top">
 <a class="brand" href="../index.html" aria-label="Splendid Suns, landing page"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 7v9M23 25v-9h18v9M12 33l20-8 20 8-5 13M12 33l5 13M32 25v17M7 53c5 0 5-4 10-4s5 4 10 4 5-4 10-4 5 4 10 4 5-4 10-4"/></svg>splendid suns</a>
 <nav class="nav" aria-label="Sections"><a href="#overview"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M15 9l-2 4-4 2 2-4z"/></svg><span class="l">Overview</span><span class="s">Overview</span></a>
-<a href="#live-vessels"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14l1.5 5h13L20 14l-8-3zM7 12.8V8h10v4.8M10 8V5h4v3M3 21c2 0 2-1 4.500-1s2.500 1 4.500 1 2.500-1 4.500-1 2.500 1 4.500 1"/></svg><span class="l">Live Vessels</span><span class="s">Vessels</span></a>
+<a href="#weekly-brief"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v4h4M9 11h7M9 14.500h7M9 18h4"/></svg><span class="l">Weekly Brief</span><span class="s">Brief</span></a>
 <a href="#congestion-risk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 20l1.500-12h3L15 20zM8 20h8M10 8l.5-3h3l.5 3M12 5V3M5 6l3 1M19 6l-3 1M4 10h3M20 10h-3"/></svg><span class="l">Congestion &amp; Risk</span><span class="s">Risk</span></a>
 <a href="#fleet-trade"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h8v9H3zM11 5h10v14H11zM6 10v9M14.500 5v14M17.800 5v14"/></svg><span class="l">Fleet &amp; Trade</span><span class="s">Fleet</span></a>
 <a href="#emissions-esg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V11M12 14c-5 0-7-3-7-8 5 0 7 3 7 8zM12 12c0-4 2-7 7-7 0 5-2 8-7 8M4 21h16"/></svg><span class="l">Emissions &amp; ESG</span><span class="s">ESG</span></a></nav>
-<div class="search"><label class="sr" for="search">Search ports, trade lanes, vessels and chokepoints</label><input id="search" type="search" role="combobox" aria-controls="sres" aria-expanded="false" autocomplete="off" placeholder="Search"><div id="sres" class="sres" role="listbox" hidden></div></div>
+<div class="search"><label class="sr" for="search">Search ports, trade lanes and chokepoints</label><input id="search" type="search" role="combobox" aria-controls="sres" aria-expanded="false" autocomplete="off" placeholder="Search"><div id="sres" class="sres" role="listbox" hidden></div></div>
 <label class="sr" for="period">Reporting period</label><select id="period" class="push"><option value="1">Last week</option><option value="4">Last 4 weeks</option><option value="13">Last 13 weeks</option><option value="26">Last 26 weeks</option></select>
 <button type="button" class="tag" id="fresh" aria-expanded="false">Data sources</button>
 <button type="button" class="icon" id="bell" aria-expanded="false" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l1.500 2h-15zM10 20.500h4"/></svg><em hidden></em></button>
 </header>
 <main>
-<div class="view" id="v-overview"></div><div class="view" id="v-live-vessels" hidden></div><div class="view" id="v-congestion-risk" hidden></div><div class="view" id="v-fleet-trade" hidden></div><div class="view" id="v-emissions-esg" hidden></div>
+<div class="view" id="v-overview"></div><div class="view" id="v-weekly-brief" hidden></div><div class="view" id="v-congestion-risk" hidden></div><div class="view" id="v-fleet-trade" hidden></div><div class="view" id="v-emissions-esg" hidden></div>
 </main>
 <div id="pop" class="pop" role="dialog" aria-label="Details" hidden></div>
 <div id="tip" role="tooltip" hidden></div>
 <script src="js/core.js?v=6bc6ecdc"></script>
 <script src="data/market.js?v=8c55eede"></script><script src="data/values.js?v=32a3d47a"></script><script src="data/trade.js?v=149d1eb9"></script><script src="data/chokepoints.js?v=5c5572db"></script><script src="data/chokepoint-traffic.js?v=935a2ef6"></script><script src="data/unctad.js?v=19542c77"></script><script src="data/ports.js?v=70d22121"></script><script src="data/fleet.js?v=b5b48999"></script><script src="data/voyage.js?v=ba439692"></script><script src="data/network.js?v=3820946e"></script><script src="data/listed-areas.js?v=9de08739"></script><script src="data/regulations.js?v=6d258725"></script><script src="data/land.js?v=99126912"></script>
-<script src="js/calc.js?v=f419c814"></script><script src="js/adapters.js?v=222caa6e"></script><script src="js/charts.js?v=e36a0d19"></script><script src="js/map.js?v=6c4bb2d7"></script>
-<script src="js/view-facts.js?v=8243890b"></script><script src="js/view-overview.js?v=71ea5de0"></script><script src="js/view-vessels.js?v=2946155b"></script><script src="js/view-risk.js?v=c29b54b7"></script><script src="js/view-values.js?v=ff97757e"></script><script src="js/view-fleet.js?v=3be8ae6d"></script><script src="js/view-esg.js?v=91f20a99"></script><script src="js/app.js?v=437cd51d"></script>
+<script src="js/calc.js?v=95e50b3a"></script><script src="js/adapters.js?v=222caa6e"></script><script src="js/charts.js?v=0ad3ae16"></script><script src="js/map.js?v=c9677f96"></script>
+<script src="js/view-facts.js?v=69692a3f"></script><script src="js/view-overview.js?v=421fe572"></script><script src="js/view-vessels.js?v=f2839ff7"></script><script src="js/view-risk.js?v=c29b54b7"></script><script src="js/view-values.js?v=333c6830"></script><script src="js/view-fleet.js?v=3438bb86"></script><script src="js/view-esg.js?v=91f20a99"></script><script src="js/app.js?v=bc1be02d"></script>
 </body>
 </html>

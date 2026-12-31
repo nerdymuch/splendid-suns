@@ -135,3 +135,8 @@ code{font-size:13px}
 @media(max-width:767px){#valuations .tools select,#valuations .tools input{flex:1 1 150px}#valuations #vm,#valuations #vq{flex-basis:100%}}
 /* Overview: the photo shows faintly through the sea on the map */
 .stagemap::before{content:"";position:absolute;inset:-12px;background:url(../img/harbour.webp) 50% 36%/cover no-repeat;filter:blur(4px)}.stagemap .map{background:none}
+/* Ship recycling stands out on the Overview and on Fleet & Trade */
+.sig.hot{background:linear-gradient(100deg,rgba(16,120,88,.62),rgba(9,34,46,.72))}.sig.hot:hover{background:linear-gradient(100deg,rgba(20,140,102,.72),rgba(12,48,60,.78))}.sig.hot::before,.block.hot .card::before{background:linear-gradient(180deg,rgba(52,211,153,.95),rgba(52,211,153,.4) 40%,rgba(52,211,153,.7))}.sig.hot>small{color:#A7F3D0}
+.block.hot .head .verdict{color:#A7F3D0;max-width:none}.jump a.hot:not([aria-current]){color:#6EE7B7}
+.page+section.block{margin-top:4px}#intelligence-brief .head p{max-width:none}
+.kpi .d .on{font-size:12px;white-space:nowrap}@media(min-width:1181px) and (max-width:1420px){.kpi .d{gap:4px}.kpi .spark{width:40px}}
